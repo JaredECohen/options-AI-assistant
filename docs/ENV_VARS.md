@@ -34,7 +34,7 @@ never committed, never logged. `prod` = required in staging and production; `wor
 | `LLM_FALLBACK` |  | optional | none / heuristic (labelled, bounded, recovers via circuit breaker) |
 | `ANTHROPIC_API_KEY` | yes | prod | personally owned Anthropic key (secret) |
 | `ANTHROPIC_MODEL` |  | optional | default claude-haiku-5-5 |
-| `ANTHROPIC_ESCALATION_MODEL` |  | optional | default claude-sonnet-5-5 |
+| `ANTHROPIC_ESCALATION_MODEL` |  | optional | default claude-sonnet-5-6 |
 | `LLM_ESCALATION_ENABLED` |  | optional | 0 by default |
 | `LLM_EFFORT` |  | optional | low / medium / high (default low) |
 | `LLM_MAX_OUTPUT_TOKENS` |  | optional | default 2000 |

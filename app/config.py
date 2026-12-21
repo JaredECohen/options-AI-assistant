@@ -59,7 +59,7 @@ ENV_VARS: dict[str, tuple[str, str]] = {
     "LLM_FALLBACK": ("none | heuristic (labelled, bounded, recovers via circuit breaker)", "optional"),
     "ANTHROPIC_API_KEY": ("personally owned Anthropic key (secret)", "prod"),
     "ANTHROPIC_MODEL": ("default claude-haiku-5-5", "optional"),
-    "ANTHROPIC_ESCALATION_MODEL": ("default claude-sonnet-5-5", "optional"),
+    "ANTHROPIC_ESCALATION_MODEL": ("default claude-sonnet-5-6", "optional"),
     "LLM_ESCALATION_ENABLED": ("0 by default", "optional"),
     "LLM_EFFORT": ("low | medium | high (default low)", "optional"),
     "LLM_MAX_OUTPUT_TOKENS": ("default 2000", "optional"),
@@ -171,7 +171,7 @@ class Settings:
     llm_fallback: str = "none"
     anthropic_api_key: str = ""
     anthropic_model: str = "claude-haiku-5-5"
-    anthropic_escalation_model: str = "claude-sonnet-5-5"
+    anthropic_escalation_model: str = "claude-sonnet-5-6"
     llm_escalation_enabled: bool = False
     llm_effort: str = "low"
     llm_max_output_tokens: int = 2000
@@ -263,7 +263,7 @@ def load_settings() -> Settings:
         llm_fallback=os.getenv("LLM_FALLBACK", "none").lower(),
         anthropic_api_key=os.getenv("ANTHROPIC_API_KEY", ""),
         anthropic_model=os.getenv("ANTHROPIC_MODEL", "claude-haiku-5-5"),
-        anthropic_escalation_model=os.getenv("ANTHROPIC_ESCALATION_MODEL", "claude-sonnet-5-5"),
+        anthropic_escalation_model=os.getenv("ANTHROPIC_ESCALATION_MODEL", "claude-sonnet-5-6"),
         llm_escalation_enabled=_bool("LLM_ESCALATION_ENABLED"),
         llm_effort=os.getenv("LLM_EFFORT", "low").lower(),
         llm_max_output_tokens=_int("LLM_MAX_OUTPUT_TOKENS", 2000),
