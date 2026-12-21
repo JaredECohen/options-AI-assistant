@@ -14,6 +14,7 @@ PRICING_VERSION = "anthropic-list-2026-10-06"
 PRICES: dict[str, tuple[float, float, float, bool]] = {
     "claude-haiku-5-5": (0.10, 0.50, 0.01, True),  # prompts <= 100K tokens; 0.50/2.50 beyond
     "claude-sonnet-5-5": (2.00, 10.00, 0.20, False),
+    "claude-sonnet-5-6": (2.00, 10.00, 0.20, False),
     "claude-opus-5-5": (4.00, 20.00, 0.20, False),
 }
 
