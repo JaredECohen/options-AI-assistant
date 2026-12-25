@@ -5,15 +5,30 @@ import logging
 import re
 
 from fastapi import APIRouter, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, Response
 from sqlalchemy import text
 
 from app.providers.options.base import DATA_STATUS_LABELS
+from app.seo import canonical_origin, robots_txt, sitemap_xml
 
 router = APIRouter()
 log = logging.getLogger("app.ready")
 # Connection strings in driver errors include the database password.
 _SECRET_URL = re.compile(r"\b[a-z][a-z0-9+.-]*://\S+", re.IGNORECASE)
+
+
+@router.get("/robots.txt", include_in_schema=False)
+async def robots(request: Request):
+    body = robots_txt(canonical_origin(request.app.state.settings))
+    return PlainTextResponse(body, media_type="text/plain; charset=utf-8",
+                             headers={"Cache-Control": "public, max-age=300"})
+
+
+@router.get("/sitemap.xml", include_in_schema=False)
+async def sitemap(request: Request):
+    body = sitemap_xml(canonical_origin(request.app.state.settings))
+    return Response(content=body, media_type="application/xml; charset=utf-8",
+                    headers={"Cache-Control": "public, max-age=300"})
 
 
 @router.get("/health")

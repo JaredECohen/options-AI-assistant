@@ -131,7 +131,16 @@ async def test_every_candidate_opens_in_the_builder_and_the_backtester():
             assert c["links"]["chain"]["expiration"] == r["expiration"]
 
 
-def test_route_interprets_text_and_asks_when_it_cannot(tmp_path):
+def test_route_interprets_text_and_asks_when_it_cannot(tmp_path, monkeypatch):
+    # The route calls find_strategies() without `now`, so freeze the finder clock
+    # to the same fixture instant the rest of this file uses. Otherwise mock
+    # expirations listed from TODAY fall into the past and the route returns 422.
+    class FrozenDateTime(dt.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return NOW.astimezone(tz) if tz is not None else NOW.replace(tzinfo=None)
+
+    monkeypatch.setattr("app.strategy.finder.dt.datetime", FrozenDateTime)
     c, keys = client(tmp_path, options_provider=MockOptionsProvider(today=TODAY))
     r = c.post("/api/strategies/suggest", json={"ticker": "spy", "text": "what about tesla"}, headers=auth(keys))
     assert r.status_code == 200 and r.json()["needs_direction"] and r.json()["parsed_by"] == "none"

@@ -17,7 +17,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.auth.entitlements import EntitlementCache, MarketMosaicEntitlementSource, StaticEntitlementSource
@@ -31,6 +31,7 @@ from app.llm.gateway import LLMGateway
 from app.llm.types import LLMUnavailable
 from app.providers.options.base import ProviderUnavailable, QuoteUnavailable
 from app.providers.options.factory import build_options_provider
+from app.seo import canonical_origin, inject_route_metadata, load_index_html, public_route_for
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 FRONTEND_DIST = BASE_DIR / "frontend" / "dist"
@@ -248,15 +249,35 @@ def _install_error_handlers(app: FastAPI) -> None:
         return _error(409, "conflict", str(exc))
 
 
+def _spa_html(app: FastAPI, path: str) -> HTMLResponse:
+    route = public_route_for(path)
+    if route is None:
+        raise HTTPException(status_code=404, detail="not_found")
+    document = inject_route_metadata(
+        load_index_html(FRONTEND_DIST),
+        origin=canonical_origin(app.state.settings),
+        route=route,
+    )
+    return HTMLResponse(document, headers={"Cache-Control": "no-cache"})
+
+
 def _mount_frontend(app: FastAPI) -> None:
     if (FRONTEND_DIST / "assets").exists():
         app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="assets")
 
     @app.get("/", include_in_schema=False)
     async def index():
-        if FRONTEND_DIST.exists():
-            return FileResponse(FRONTEND_DIST / "index.html", headers={"Cache-Control": "no-cache"})
-        return HTMLResponse("<h2>Frontend not built</h2><p>Run <code>npm ci && npm run build</code> in <code>frontend/</code>.</p>")
+        return _spa_html(app, "/")
+
+    @app.get("/index.html", include_in_schema=False)
+    async def index_html():
+        return _spa_html(app, "/")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def spa_route(full_path: str):
+        # Public tool URLs get their own canonical. Unknown paths 404 so they
+        # cannot inherit the homepage canonical.
+        return _spa_html(app, "/" + full_path)
 
 
 def app_factory() -> FastAPI:
