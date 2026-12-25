@@ -180,22 +180,22 @@ def inject_route_metadata(document: str, *, origin: str, route: PublicRoute) -> 
     robots_tag = '<meta name="robots" content="index,follow" />'
 
     if _TITLE.search(document):
-        document = _TITLE.sub(title_tag, document, count=1)
+        document = _TITLE.sub(lambda _m: title_tag, document, count=1)
     else:
         document = document.replace("</head>", f"    {title_tag}\n  </head>", 1)
 
     if _DESCRIPTION.search(document):
-        document = _DESCRIPTION.sub(description_tag, document, count=1)
+        document = _DESCRIPTION.sub(lambda _m: description_tag, document, count=1)
     else:
         document = document.replace("</head>", f"    {description_tag}\n  </head>", 1)
 
     if _CANONICAL.search(document):
-        document = _CANONICAL.sub(canonical_tag, document, count=1)
+        document = _CANONICAL.sub(lambda _m: canonical_tag, document, count=1)
     else:
         document = document.replace("</head>", f"    {canonical_tag}\n  </head>", 1)
 
     if _ROBOTS_META.search(document):
-        document = _ROBOTS_META.sub(robots_tag, document, count=1)
+        document = _ROBOTS_META.sub(lambda _m: robots_tag, document, count=1)
     else:
         document = document.replace("</head>", f"    {robots_tag}\n  </head>", 1)
 

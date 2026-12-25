@@ -48,6 +48,61 @@ const TAB_TITLES = {
   backtests: 'Options backtests · Options Coach',
 };
 
+const TAB_DESCRIPTIONS = {
+  coach: 'Options Coach: options strategies explained, priced from live chains, and backtested. Education only; not investment advice.',
+  finder: 'Describe a market view and get defined-risk options strategy candidates with payoff, breakevens, and fit notes. Education only; not investment advice.',
+  chain: 'Browse listed options chains with quotes, implied volatility, and liquidity. Education only; not investment advice.',
+  builder: 'Build a multi-leg options position and see expiration payoff, max loss, and breakevens. Education only; not investment advice.',
+  compare: 'Compare 30-day at-the-money implied volatility across tickers. Education only; not investment advice.',
+  analytics: 'Review implied volatility, historical volatility, IV rank, skew, and term structure. Education only; not investment advice.',
+  screener: 'Screen option contracts by IV rank, IV versus HV, skew, and liquidity. Education only; not investment advice.',
+  backtests: 'Backtest options strategies on historical end-of-day data. Education only; not investment advice.',
+};
+
+export function canonicalOrigin() {
+  const href = document.querySelector('link[rel="canonical"]')?.getAttribute('href');
+  if (href) {
+    try {
+      return new URL(href, window.location.origin).origin;
+    } catch {
+      // Fall through to the page origin when the server tag is not a usable URL.
+    }
+  }
+  return window.location.origin;
+}
+
+function canonicalHref(tab) {
+  const origin = canonicalOrigin();
+  const path = pathForTab(tab);
+  return path === '/' ? `${origin}/` : `${origin}${path}`;
+}
+
+function upsertHeadTag(selector, create) {
+  let el = document.head.querySelector(selector);
+  if (!el) {
+    el = create();
+    document.head.appendChild(el);
+  }
+  return el;
+}
+
+export function applyTabMetadata(tab) {
+  const id = TAB_TITLES[tab] ? tab : 'coach';
+  document.title = TAB_TITLES[id];
+  const canonical = upsertHeadTag('link[rel="canonical"]', () => {
+    const link = document.createElement('link');
+    link.setAttribute('rel', 'canonical');
+    return link;
+  });
+  canonical.setAttribute('href', canonicalHref(id));
+  const description = upsertHeadTag('meta[name="description"]', () => {
+    const meta = document.createElement('meta');
+    meta.setAttribute('name', 'description');
+    return meta;
+  });
+  description.setAttribute('content', TAB_DESCRIPTIONS[id]);
+}
+
 export function Shell({ config, signOut }) {
   const [tab, setTab] = useState(() => tabFromPath(window.location.pathname));
   const [seed, setSeed] = useState(null);
@@ -67,12 +122,12 @@ export function Shell({ config, signOut }) {
   const refs = useRef({});
   const selectTab = (id) => {
     setTab(id);
-    document.title = TAB_TITLES[id] || TAB_TITLES.coach;
+    applyTabMetadata(id);
     const nextPath = pathForTab(id);
     if (window.location.pathname !== nextPath) window.history.pushState({ tab: id }, '', nextPath);
   };
   useEffect(() => {
-    document.title = TAB_TITLES[tab] || TAB_TITLES.coach;
+    applyTabMetadata(tab);
   }, [tab]);
   useEffect(() => {
     const onPop = () => setTab(tabFromPath(window.location.pathname));

@@ -2,10 +2,18 @@
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 import pytest
 
-from app.seo import PUBLIC_ROUTES, canonical_url, normalize_public_base_url
+from app.seo import (
+    _FALLBACK_HTML,
+    PUBLIC_ROUTE_BY_PATH,
+    PUBLIC_ROUTES,
+    canonical_url,
+    inject_route_metadata,
+    normalize_public_base_url,
+)
 from tests.helpers import client
 
 ORIGIN = "https://options.marketmosaic.ai"
@@ -49,6 +57,16 @@ def test_sitemap_lists_only_public_routes_on_the_configured_origin(tmp_path):
     locs = [el.text for el in root.findall("sm:url/sm:loc", NS)]
     expected = [canonical_url("https://optionscoach.ai", route) for route in PUBLIC_ROUTES]
     assert locs == expected
+    assert locs == [
+        "https://optionscoach.ai/",
+        "https://optionscoach.ai/finder",
+        "https://optionscoach.ai/chain",
+        "https://optionscoach.ai/builder",
+        "https://optionscoach.ai/compare",
+        "https://optionscoach.ai/analytics",
+        "https://optionscoach.ai/screener",
+        "https://optionscoach.ai/backtests",
+    ]
     joined = " ".join(locs)
     assert "/api/" not in joined
     assert "/health" not in joined
@@ -108,6 +126,22 @@ def test_unset_public_base_url_falls_back_to_allowed_origin(tmp_path):
     assert "Sitemap: https://options.test.example/sitemap.xml" in robots.text
     home = c.get("/")
     assert '<link rel="canonical" href="https://options.test.example/" />' in home.text
+
+
+@pytest.mark.parametrize("template_name,document", [
+    ("frontend/index.html", Path("frontend/index.html").read_text(encoding="utf-8")),
+    ("fallback", _FALLBACK_HTML),
+])
+def test_inject_route_metadata_rewrites_real_and_fallback_templates(template_name, document):
+    route = PUBLIC_ROUTE_BY_PATH["/screener"]
+    html = inject_route_metadata(document, origin=ORIGIN, route=route)
+    assert f"<title>{route.title}</title>" in html, template_name
+    assert f'<meta name="description" content="{route.description}" />' in html
+    assert f'<link rel="canonical" href="{ORIGIN}/screener" />' in html
+    assert '<meta name="robots" content="index,follow" />' in html
+    if template_name == "frontend/index.html":
+        assert 'src="/src/main.jsx"' in html
+        assert "fonts.googleapis.com" in html
 
 
 def test_canonical_switches_with_public_base_url(tmp_path):
