@@ -9,6 +9,8 @@ export default defineConfig({
       '/api': 'http://localhost:8000',
       '/health': 'http://localhost:8000',
       '/ready': 'http://localhost:8000',
+      '/robots.txt': 'http://localhost:8000',
+      '/sitemap.xml': 'http://localhost:8000',
     },
   },
   build: {
