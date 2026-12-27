@@ -197,7 +197,7 @@ def parse_args():
                         help="heuristic (offline, free, default) or anthropic (paid; needs --allow-paid).")
     parser.add_argument("--judge", choices=["none", "claude"], default="none",
                         help="none = deterministic keyword judging (free); claude = paid LLM judge (needs --allow-paid).")
-    parser.add_argument("--judge-model", default=os.getenv("EVAL_JUDGE_MODEL", "claude-sonnet-5-5"))
+    parser.add_argument("--judge-model", default=os.getenv("EVAL_JUDGE_MODEL", "claude-sonnet-5-6"))
     parser.add_argument("--allow-paid", action="store_true", help="Required for any run that calls a paid model.")
     return parser.parse_args()
 
