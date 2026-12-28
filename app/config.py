@@ -38,6 +38,7 @@ ENV_VARS: dict[str, tuple[str, str]] = {
     "LOG_LEVEL": ("INFO by default", "optional"),
     "RELEASE_REVISION": ("deployed revision; falls back to RENDER_GIT_COMMIT", "optional"),
     "PUBLIC_BASE_URL": ("canonical public origin, e.g. https://options.marketmosaic.ai", "prod"),
+    "INDEXNOW_KEY": ("IndexNow ownership token override; defaults to the public key in app/seo.py", "optional"),
     "ALLOWED_ORIGINS": ("comma-separated exact origins for credentialed CORS", "prod"),
     "DATABASE_URL": ("Postgres URL for OptionsCoach's own database (secret)", "prod"),
     "DB_POOL_SIZE": ("SQLAlchemy pool size (default 5)", "optional"),

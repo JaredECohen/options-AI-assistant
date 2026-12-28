@@ -4,12 +4,12 @@ from __future__ import annotations
 import logging
 import re
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse, PlainTextResponse, Response
 from sqlalchemy import text
 
 from app.providers.options.base import DATA_STATUS_LABELS
-from app.seo import canonical_origin, robots_txt, sitemap_xml
+from app.seo import canonical_origin, indexnow_key, robots_txt, sitemap_xml
 
 router = APIRouter()
 log = logging.getLogger("app.ready")
@@ -29,6 +29,19 @@ async def sitemap(request: Request):
     body = sitemap_xml(canonical_origin(request.app.state.settings))
     return Response(content=body, media_type="application/xml; charset=utf-8",
                     headers={"Cache-Control": "public, max-age=300"})
+
+
+@router.api_route("/{token}.txt", methods=["GET", "HEAD"], include_in_schema=False)
+async def indexnow_key_file(token: str):
+    """IndexNow ownership file. Body is the key only; registered before the SPA catch-all."""
+    key = indexnow_key()
+    if token != key:
+        raise HTTPException(status_code=404, detail="not_found")
+    return Response(
+        content=key,
+        media_type="text/plain; charset=utf-8",
+        headers={"Cache-Control": "public, max-age=300"},
+    )
 
 
 @router.get("/health")
