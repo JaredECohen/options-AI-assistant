@@ -13,6 +13,7 @@ never committed, never logged. `prod` = required in staging and production; `wor
 | `LOG_LEVEL` |  | optional | INFO by default |
 | `RELEASE_REVISION` |  | optional | deployed revision; falls back to RENDER_GIT_COMMIT |
 | `PUBLIC_BASE_URL` |  | prod | canonical public origin, e.g. https://options.marketmosaic.ai |
+| `INDEXNOW_KEY` |  | optional | IndexNow ownership token override; defaults to the public key in app/seo.py |
 | `ALLOWED_ORIGINS` |  | prod | comma-separated exact origins for credentialed CORS |
 | `DATABASE_URL` | yes | prod | Postgres URL for OptionsCoach's own database (secret) |
 | `DB_POOL_SIZE` |  | optional | SQLAlchemy pool size (default 5) |

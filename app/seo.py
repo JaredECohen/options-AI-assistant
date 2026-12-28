@@ -1,4 +1,4 @@
-"""Public indexing: robots.txt, sitemap.xml, and per-route HTML metadata.
+"""Public indexing: robots.txt, sitemap.xml, IndexNow, and per-route HTML metadata.
 
 Canonical URLs always use PUBLIC_BASE_URL (no trailing slash) so the same
 build works for options.marketmosaic.ai or optionscoach.ai. API, health, and
@@ -8,6 +8,7 @@ canonical.
 from __future__ import annotations
 
 import html
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -15,6 +16,10 @@ from pathlib import Path
 from app.config import Settings
 
 DEFAULT_PUBLIC_BASE_URL = "http://localhost:8000"
+
+# Public IndexNow ownership token (not a secret). Served at /<key>.txt.
+# INDEXNOW_KEY overrides this default so Render needs no new env var.
+DEFAULT_INDEXNOW_KEY = "6f8b2baa6a4303980d3b526a0adc2a38"
 
 _TITLE = re.compile(r"<title>.*?</title>", re.IGNORECASE | re.DOTALL)
 _DESCRIPTION = re.compile(
@@ -146,6 +151,12 @@ def robots_txt(origin: str) -> str:
     lines.extend(f"Disallow: {path}" for path in ROBOTS_DISALLOW)
     lines.append(f"Sitemap: {origin}/sitemap.xml")
     return "\n".join(lines) + "\n"
+
+
+def indexnow_key() -> str:
+    """Return the IndexNow key from INDEXNOW_KEY, or the committed default."""
+    override = os.getenv("INDEXNOW_KEY", "").strip()
+    return override or DEFAULT_INDEXNOW_KEY
 
 
 def sitemap_xml(origin: str) -> str:
